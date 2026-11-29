@@ -1,6 +1,6 @@
 # Philippine Tax Code Formalization in Lean 4
 
-**A verified core of the Philippine National Internal Revenue Code (NIRC), with a proven certificate checker for untrusted tax engines**
+**A verified core of the Philippine National Internal Revenue Code (NIRC), with a proven certificate checker for untrusted tax engines.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Lean 4](https://img.shields.io/badge/Lean-4.35.0-blue)](https://leanprover.github.io/lean4/)
@@ -8,56 +8,63 @@
 [![Examples](https://img.shields.io/badge/Kernel--checked_examples-82-brightgreen)](STATUS.md)
 [![Sorry](https://img.shields.io/badge/sorry-0-success)](STATUS.md)
 
-## Mission
+## What this is
 
-Make Philippine tax computations auditable: any engine — agency software, a
-spreadsheet, or a large language model — may produce a line-by-line
-*certificate* of an assessment, and a small, machine-proven checker accepts it
-only if every line follows the statute. Prove the checker sound (accepted
-means correct under the specification) and complete (honest means accepted),
-and measure what it catches when untrusted engines are wrong.
+Philippine tax is computed by software almost nobody can read: payroll systems,
+the BIR's calculator, spreadsheets, and now language models. This directory is
+the part of the work that makes one of those computations checkable — the
+verified core itself, and the checker that judges other people's arithmetic.
 
-This repository is the Philippine companion to
-[`kavanaghpatrick/us-tax-code-lean`](https://github.com/kavanaghpatrick/us-tax-code-lean)
-(US Title 26 in Lean 4, AI-generated via Harmonic Aristotle). The approaches
-are complementary: that project pursues breadth (765 sections, self-reported,
-17 remaining `sorry`); this one pursues a small core with **zero unproven
-steps**, proven checker guards, and a measured engine study.
+Any engine can emit a line-by-line *certificate* of how it reached a number:
+income, minus deductions, times a rate, plus a base. A small checker, proved in
+Lean, accepts that certificate only if every line follows the statute. It is
+proved **sound** (accepted means correct under the specification) and
+**complete** (honest means accepted), and the study in `data/` measures what it
+catches when deliberately faulty engines are wrong. Think of a cashier's
+receipt: you don't have to trust the cashier, you add up the lines yourself —
+and here the adding-up itself has been proved to follow the law.
 
-## Current Status (18 November 2026)
+A proof is not a legal review, so a claim needs two signatures: the **kernel
+key** (the arithmetic checks out, on your machine, in about a minute) and the
+**practitioner key** (a Philippine tax lawyer or CPA confirms the specification
+says what the law says). Most contributions supply one. That is the point.
 
-### Coverage Summary
+This directory is also published on its own, which is why it carries its own
+build guide, toolchain pin, licence and review packet. The repository it sits
+inside carries the project-level framing — the problem, the two-key model, how
+the Code is divided into claimable units, and the contribution routes that need
+no Lean. This file does not repeat that; it covers the artifact.
 
-**Seven NIRC sections formalized in their computational parts** — about 2.4%
-of the Code's 292 sections, each only in part. See [COVERAGE.md](COVERAGE.md).
+## Where the measured numbers live
 
-| Area | NIRC sections | Lean file | Notes |
-|---|---|---|---|
-| **Individual income tax schedule (TRAIN, 2023+)** | §24(A)(2)(a) | `TaxSchedule.lean`, `TaxScheduleChecks.lean` | five brackets, monotonicity, 30 checked values |
-| **Penalties and VAT threshold** | §248(A), §249, §109(CC), §236 | `GovernanceDemo.lean` | surcharge, interest, exemption/registration complements |
-| **Certificate checker** | (engineering layer) | `Certificate.lean` | soundness, completeness, tampering examples |
-| **Taxpayer tiers (EOPT)** | §21(b) as amended by RA 11976 | `Tiers.lean` | 10%/6% reduced rates, tier guard, ₱3M boundary theorem |
-| **8% optional regime + percentage tax** | §24(A)(2)(b), §116 | `Opt8.lean` | election guard, ineligible-election rejection, universal comparison |
+Every figure in this project has one home, and this README does not restate
+them. Follow the link for the current value rather than a copy that can go
+stale.
 
-### Project Statistics
-
-| Metric | Value |
+| You want | Go to |
 |---|---|
-| **Lean files** | 7 |
-| **Lines of Lean** | 1,024 |
-| **Theorems & lemmas** | 59 ([list](THEOREMS.md)) |
-| **Kernel-checked examples** | 82 |
-| **Remaining `sorry`** | 0 |
-| **Mutation tests** | 4, automated in `tools/mutation_tests.py` (statute guard, tier guard, 8% rate, election eligibility); CI-gated |
-| **Clean rebuild** | ~57 s warm on a Windows laptop, core library only |
-| **Engine studies** | 766 certificates, 16 engines across both checkers, 0 false accepts |
-| **Findings battery** | 274 kernel-checked propositions generated per run ([FINDINGS.md](FINDINGS.md)) |
-| **Loophole findings** | 5, derived from the core itself, kernel-checked ([record](LOOPHOLE_FINDINGS.md)) |
+| What is formalized, section by section, and what is not | [COVERAGE.md](COVERAGE.md) |
+| Measured facts: build times, counts, axiom audit | [STATUS.md](STATUS.md) |
+| All 59 theorems and lemmas, named | [THEOREMS.md](THEOREMS.md) |
+| The 274-proposition findings battery | [FINDINGS.md](FINDINGS.md) |
+| The five kernel-checked loophole findings | [LOOPHOLE_FINDINGS.md](LOOPHOLE_FINDINGS.md) |
+| What is planned, and in what order | [ROADMAP.md](ROADMAP.md) |
+| Encoded legal claims awaiting a practitioner's signature | [docs/spec_review_packet.md](docs/spec_review_packet.md) |
+| The paper | `paper/Verified_Core_Tax_Governance_PH.pdf` |
 
-All figures are re-runnable: `bash lean/run_demo.sh` exits 0 with no error,
-warning or `sorry` line. Details and the axiom audit: [STATUS.md](STATUS.md).
+Everything is re-runnable: `bash lean/run_demo.sh` exits 0 with no error,
+warning or `sorry` line.
 
-### Key Achievements
+### Relation to other work
+
+This is the Philippine companion to
+[`kavanaghpatrick/us-tax-code-lean`](https://github.com/kavanaghpatrick/us-tax-code-lean)
+(US Title 26 in Lean 4, AI-generated via Harmonic Aristotle). The approaches are
+complementary: that project pursues breadth (765 sections, self-reported, 17
+remaining `sorry`); this one pursues a small core with **zero unproven steps**,
+proven checker guards, and a measured engine study.
+
+## What the core does
 
 - **Proven checkers, three generations**: `check`, `checkT`, `check8`, each
   sound and complete, each guard mutation-proven necessary.
@@ -80,7 +87,7 @@ warning or `sorry` line. Details and the axiom audit: [STATUS.md](STATUS.md).
   where the 8% election turns from penalty shelter into penalty trap. Each is
   kernel-checked in `Loopholes.lean` and cross-checked by `tools/loopholes.py`.
 
-### Major Gaps
+## What is missing
 
 | Area | Status |
 |---|---|
@@ -89,6 +96,25 @@ warning or `sorry` line. Details and the axiom audit: [STATUS.md](STATUS.md).
 | Quarterly mechanics of the 8% election | Not modeled (annual election flag only); the cost of the unguarded flag is demonstrated in [LOOPHOLE_FINDINGS.md](LOOPHOLE_FINDINGS.md) L2 |
 | Guards for the loophole gaps (income realism, election timing, prescription) | Designed, not implemented; would change the checkers' soundness statements |
 | Benchmark grounded in BIR-processed returns | Not yet (model-grounded, dual implementation) |
+
+## Contributing here
+
+Small contributions are welcome and most need no Lean. The rules of evidence —
+quote the source, say which key a claim rests on, never tune a model until the
+numbers match — are in [CONTRIBUTING.md](CONTRIBUTING.md) beside this file, and
+the wider set of work units is described in the parent repository's
+`CONTRIBUTING.md`.
+
+If you are changing this artifact specifically:
+
+- **No `sorry`, no `native_decide`**, and an axiom audit at `propext` only.
+- **State the legal reading** each new definition assumes, in the pull request.
+  If a proof needs a new assumption, say so, so the practitioner key can be
+  asked for.
+- **Update counts by hand only** when the hand-written artifact changes;
+  generated counts live in `FINDINGS.md` and are produced by the tools.
+- A change to a statutory reading should also update
+  `docs/spec_review_packet.md`, so a practitioner can review it.
 
 ## Architecture
 
@@ -115,7 +141,7 @@ COVERAGE.md STATUS.md THEOREMS.md ROADMAP.md LOOPHOLE_FINDINGS.md
 FINDINGS.md CITATION.cff CONTRIBUTING.md
 ```
 
-## Core Types
+## Core types
 
 ```lean
 -- Amounts are centavos as natural numbers; subtraction truncates at zero,
@@ -132,7 +158,7 @@ theorem check8_sound {c : Cert8} (h : check8 c = true) :
       (basicTax (regimeOf c.elected c.grossSales) c.grossSales c.income) c.daysLate
 ```
 
-## Quick Start
+## Quick start
 
 Prerequisites: Lean 4.35.0 (the `lean-toolchain` file pins it). No Mathlib, no
 Lake — the artifact uses only Lean's core library.
@@ -170,7 +196,7 @@ python -X utf8 tools/md_to_docx.py paper/Verified_Core_Tax_Governance_PH.md \
   paper/Verified_Core_Tax_Governance_PH.docx
 ```
 
-## Honesty Notes
+## Honesty notes
 
 1. **A proof is not a legal review.** The theorems show the code matches our
    reading of the law, not that the reading is correct. The specification
